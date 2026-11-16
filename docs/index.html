@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under the Same Sky</title>
+<meta name="description" content="An interactive floor projection that draws threads of light between people who pause near each other. Built by Vedarsh Mishra and Vlad Hoila.">
+<meta property="og:title" content="Under the Same Sky">
+<meta property="og:description" content="We are not meant to shine alone. A projected night sky on the floor that connects the people standing on it.">
+<meta property="og:image" content="img/t1530_two.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e8c38f' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#05070f; --deep:#0a1024; --ink:#121a35; --line:rgba(232,195,143,.22);
+  --gold:#e8c38f; --gold-2:#c9955a; --text:#e9ecf5; --muted:#9aa3bd; --cyan:#7fe3ff; --violet:#b69bff;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--text);font:16px/1.65 var(--sans);overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:var(--gold)}
+::selection{background:var(--gold);color:var(--night)}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;
+  padding:18px clamp(16px,4vw,48px);background:linear-gradient(var(--night),transparent);pointer-events:none}
+.nav>*{pointer-events:auto}
+.brand{font:600 20px var(--serif);color:var(--gold);text-decoration:none;letter-spacing:.02em}
+.nav ul{display:flex;gap:clamp(12px,2.4vw,28px);list-style:none;margin:0;padding:0}
+.nav ul a{color:var(--muted);text-decoration:none;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.nav ul a:hover{color:var(--text)}
+@media (max-width:720px){.nav ul li:not(.keep){display:none}}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;cursor:crosshair}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.hero-copy{position:absolute;left:clamp(16px,6vw,96px);bottom:clamp(64px,14vh,140px);max-width:640px;pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 clamp(56px,10vw,132px)/.92 var(--serif);margin:.2em 0 .15em;
+  background:linear-gradient(180deg,#fff3df 10%,var(--gold) 55%,var(--gold-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{font:italic 500 clamp(20px,2.4vw,28px) var(--serif);color:#d8dcef;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;pointer-events:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border:1px solid var(--line);color:var(--text);
+  text-decoration:none;font-size:14px;letter-spacing:.04em;border-radius:999px;background:rgba(10,16,36,.55);backdrop-filter:blur(6px);transition:.25s}
+.btn:hover{border-color:var(--gold);color:var(--gold)}
+.btn.primary{background:var(--gold);color:var(--night);border-color:var(--gold)}
+.btn.primary:hover{background:#f3d6ae;color:var(--night)}
+.hint{position:absolute;right:clamp(16px,4vw,48px);bottom:28px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);
+  pointer-events:none;transition:opacity .6s}
+.hero-q{position:absolute;pointer-events:none;font:italic 500 22px var(--serif);color:#f3e3c8;opacity:0;transform:translate(-50%,-50%);
+  transition:opacity 1.2s;text-shadow:0 0 18px rgba(0,0,0,.8);white-space:nowrap}
+
+/* sections */
+section.s{position:relative;padding:clamp(80px,12vw,150px) clamp(16px,6vw,96px)}
+.wrap{max-width:1180px;margin:0 auto}
+.label{display:flex;align-items:center;gap:14px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.label::after{content:"";height:1px;width:64px;background:var(--line)}
+h2{font:600 clamp(36px,5vw,64px)/1.02 var(--serif);margin:.35em 0 .4em;color:#f5ecdc}
+h3{font:600 26px/1.15 var(--serif);margin:0 0 .3em;color:var(--gold)}
+p.lead{font-size:clamp(17px,1.6vw,20px);color:#c9cee0;max-width:720px}
+.muted{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* question */
+.question{background:radial-gradient(1200px 500px at 70% 0%,rgba(80,70,160,.22),transparent),var(--night)}
+blockquote{font:italic 500 clamp(28px,3.6vw,46px)/1.2 var(--serif);margin:24px 0 48px;color:#f6ead6;max-width:900px}
+.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.answers div{background:var(--night);padding:28px 24px}
+.answers b{display:block;font:600 22px var(--serif);color:var(--text);margin-bottom:6px}
+.answers span{color:var(--muted);font-size:14px}
+@media (max-width:860px){.answers{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.answers{grid-template-columns:1fr}}
+
+/* progression */
+.prog{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,5vw,72px);align-items:start}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:22px 0 22px 64px;border-top:1px solid var(--line);cursor:pointer;opacity:.45;transition:opacity .4s}
+.steps li:last-child{border-bottom:1px solid var(--line)}
+.steps li.on{opacity:1}
+.steps li::before{counter-increment:s;content:"0" counter(s);position:absolute;left:0;top:20px;width:42px;height:42px;border:1px solid var(--gold);
+  border-radius:50%;display:grid;place-items:center;font:600 15px var(--serif);color:var(--gold)}
+.steps li.on::before{background:var(--gold);color:var(--night);box-shadow:0 0 24px rgba(232,195,143,.5)}
+.steps h3{font-size:24px;margin:0;color:var(--text)}
+.steps p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.stage{position:sticky;top:96px;aspect-ratio:16/9;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity .9s,transform 1.6s}
+.stage img.on{opacity:1;transform:none}
+.stage figcaption{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;font-size:13px;color:#cfd4e6;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+@media (max-width:860px){.prog{grid-template-columns:1fr}.stage{position:relative;top:0;order:-1}}
+
+/* gallery */
+.gallery{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(120px,14vw,190px);gap:12px;margin-top:40px}
+.gallery figure{margin:0;position:relative;overflow:hidden;border-radius:4px;cursor:zoom-in;background:var(--ink)}
+.gallery img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter .6s;filter:saturate(.9)}
+.gallery figure:hover img{transform:scale(1.05);filter:saturate(1.1)}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 10px;font-size:12.5px;color:#e4e7f1;
+  background:linear-gradient(transparent,rgba(0,0,0,.8));opacity:0;transform:translateY(8px);transition:.4s}
+.gallery figure:hover figcaption{opacity:1;transform:none}
+.g-a{grid-column:span 7;grid-row:span 2}.g-b{grid-column:span 5;grid-row:span 2}
+.g-c{grid-column:span 4;grid-row:span 2}.g-d{grid-column:span 4;grid-row:span 2}.g-e{grid-column:span 4;grid-row:span 2}
+@media (max-width:760px){.gallery{grid-template-columns:1fr 1fr;grid-auto-rows:150px}.gallery figure{grid-column:span 1!important;grid-row:span 1!important}.gallery .g-a{grid-column:span 2!important;grid-row:span 2!important}
+  .gallery figcaption{opacity:1;transform:none}}
+
+/* pipeline */
+.pipe{position:relative;margin-top:48px}
+.pipe svg{width:100%;height:auto;overflow:visible}
+.pipe .node rect{fill:var(--deep);stroke:var(--line)}
+.pipe .node text{fill:var(--text);font:600 17px var(--serif)}
+.pipe .node text.sub{fill:var(--muted);font:400 11.5px var(--sans)}
+.pipe path.track{stroke:rgba(232,195,143,.25);fill:none;stroke-width:1.5}
+.pipe-mobile{display:none}
+@media (max-width:760px){.pipe svg{display:none}.pipe-mobile{display:grid;gap:10px}
+  .pipe-mobile div{border:1px solid var(--line);padding:14px 16px;border-radius:6px;background:var(--deep)}
+  .pipe-mobile b{font:600 19px var(--serif);color:var(--gold);display:block}}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:64px}
+.facts p{color:var(--muted);font-size:15px;margin:0}
+@media (max-width:860px){.facts{grid-template-columns:1fr;gap:28px}}
+
+/* calibration */
+.cal{background:linear-gradient(180deg,var(--night),#070b1b 40%,var(--night))}
+.cal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.cal-grid figure{margin:0}
+.cal-grid img{border-radius:4px;border:1px solid var(--line);aspect-ratio:4/3;object-fit:cover;width:100%;cursor:zoom-in}
+.cal-grid figcaption{font-size:13.5px;color:var(--muted);margin-top:10px}
+.cal-grid b{color:var(--text);font-weight:600}
+@media (max-width:860px){.cal-grid{grid-template-columns:1fr}}
+.compare{position:relative;margin-top:56px;aspect-ratio:16/9;max-width:900px;border-radius:6px;overflow:hidden;border:1px solid var(--line);user-select:none;touch-action:pan-y}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare .after{clip-path:inset(0 0 0 var(--x,50%))}
+.compare .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:var(--gold);box-shadow:0 0 18px var(--gold)}
+.compare .bar::after{content:"\2194";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;
+  background:var(--gold);color:var(--night);display:grid;place-items:center;font-size:18px}
+.compare .tag{position:absolute;top:14px;padding:5px 10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;background:rgba(0,0,0,.6);border-radius:3px}
+.compare .tag.l{left:14px}.compare .tag.r{right:14px;color:var(--gold)}
+.compare input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+
+/* scenes */
+.scenes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px}
+.scene{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--deep);transition:transform .5s,border-color .5s}
+.scene:hover{transform:translateY(-6px);border-color:var(--gold)}
+.scene img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.scene div{padding:18px 20px 22px}
+.scene p{margin:0;color:var(--muted);font-size:14.5px}
+.key{display:inline-block;font:600 12px var(--sans);border:1px solid var(--line);border-radius:4px;padding:1px 7px;color:var(--gold);margin-right:6px}
+@media (max-width:860px){.scenes{grid-template-columns:1fr}}
+
+/* posters */
+.posters{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,40px);margin-top:40px;align-items:start}
+.posters img{border-radius:4px;box-shadow:0 30px 80px rgba(0,0,0,.6);cursor:zoom-in}
+.posters figure{margin:0}
+.posters figure:nth-child(2){margin-top:clamp(0px,8vw,110px)}
+.posters figcaption{margin-top:12px;font-size:13px;color:var(--muted)}
+@media (max-width:640px){.posters{grid-template-columns:1fr}.posters figure:nth-child(2){margin-top:0}}
+
+/* team */
+.team{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.person{position:relative;border:1px solid var(--line);border-radius:6px;padding:32px;background:radial-gradient(400px 200px at 0 0,rgba(127,227,255,.08),transparent),var(--deep);overflow:hidden}
+.person:nth-child(2){background:radial-gradient(400px 200px at 100% 0,rgba(232,195,143,.10),transparent),var(--deep)}
+.person .ring{width:56px;height:56px;border-radius:50%;border:2px solid var(--cyan);box-shadow:0 0 24px rgba(127,227,255,.5),inset 0 0 16px rgba(127,227,255,.4);
+  display:grid;place-items:center;margin-bottom:18px}
+.person:nth-child(2) .ring{border-color:var(--gold);box-shadow:0 0 24px rgba(232,195,143,.5),inset 0 0 16px rgba(232,195,143,.4)}
+.person .ring::after{content:"";width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 14px #fff}
+.person h3{color:var(--text);font-size:30px}
+.role{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.person ul{margin:0 0 18px;padding-left:18px;color:#c3c9dc;font-size:15px}
+.person a.gh{font-size:14px;text-decoration:none;border-bottom:1px solid var(--line)}
+@media (max-width:760px){.team{grid-template-columns:1fr}}
+.timeline{margin-top:56px;border-left:1px solid var(--line);padding-left:24px;display:grid;gap:18px}
+.timeline div{position:relative}
+.timeline div::before{content:"";position:absolute;left:-29px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold)}
+.timeline b{font:600 18px var(--serif);color:var(--gold);margin-right:10px}
+.timeline span{color:#c3c9dc;font-size:15px}
+
+/* run */
+.run{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:36px}
+pre{margin:0;background:#0b1124;border:1px solid var(--line);border-radius:6px;padding:18px 20px;overflow-x:auto;font:13.5px/1.7 ui-monospace,Consolas,monospace;color:#dfe4f3}
+pre .c{color:#6f7a99}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14.5px;color:#c3c9dc;align-content:start}
+@media (max-width:860px){.run{grid-template-columns:1fr}}
+
+footer{padding:64px clamp(16px,6vw,96px) 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer .big{font:italic 500 28px var(--serif);color:var(--gold)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(3,5,12,.94);display:grid;place-items:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .35s}
+.lb.open{opacity:1;pointer-events:auto}
+.lb img{max-height:84vh;max-width:min(1400px,94vw);border-radius:4px;box-shadow:0 30px 120px #000}
+.lb p{color:#cfd4e6;text-align:center;margin:14px 0 0;font-size:14px}
+.lb button{position:absolute;top:18px;right:22px;background:none;border:1px solid var(--line);color:var(--text);width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer}
+
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.stage img,.gallery img{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="#top">Under the Same Sky</a>
+  <ul>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#floor">The floor</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#team">Team</a></li>
+    <li class="keep"><a href="https://github.com/pathseekingscholar/under-the-same-sky">Code ↗</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="sky" aria-label="Interactive night sky: your cursor is a star; rest near another star and a thread of light grows between you."></canvas>
+  <div class="hero-copy">
+    <div class="eyebrow">An interactive installation on human connection</div>
+    <h1>Under the<br>Same Sky</h1>
+    <p class="tagline">We are not meant to shine alone.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/pathseekingscholar/under-the-same-sky">View the code</a>
+      <a class="btn" href="#experience">See how it works</a>
+      <a class="btn" href="story.html">Read the full story</a>
+    </div>
+  </div>
+  <div class="hint" id="hint">Move your cursor · pause near a star</div>
+  <div class="hero-q" id="heroQ"></div>
+</header>
+
+<section class="s question" id="question">
+  <div class="wrap">
+    <div class="label reveal">01 · Where it started</div>
+    <blockquote class="reveal">“When have you felt connected to something bigger than yourself, without anyone telling you what it meant?”</blockquote>
+    <div class="answers reveal">
+      <div><b>Singing with family</b><span>Voices that only make sense together.</span></div>
+      <div><b>Looking up at the night sky</b><span>Feeling small and part of something at once.</span></div>
+      <div><b>Sitting in a temple</b><span>Quiet, shared space with strangers.</span></div>
+      <div><b>Making something by hand</b><span>Building alongside people you love.</span></div>
+    </div>
+    <p class="lead reveal" style="margin-top:40px">None of those moments came with an explanation. So we built a sky on the floor: something meaningful to do together, with room for each person to decide what it means.</p>
+  </div>
+</section>
+
+<section class="s" id="experience">
+  <div class="wrap">
+    <div class="label reveal">02 · The experience</div>
+    <h2 class="reveal">It only becomes beautiful<br>when people are close.</h2>
+    <div class="prog">
+      <ol class="steps" id="steps">
+        <li class="on" data-img="img/prog_0_empty_cosmos.jpg" data-cap="Empty floor: galaxies, nebulae and a slow sun drift across the tape."><h3>Arrive</h3><p>An empty floor is a living cosmos: drifting nebulae, rotating galaxies and shooting stars, bright enough for a lit room.</p></li>
+        <li data-img="img/prog_1_alone.jpg" data-cap="One person: a calm orbit, planets circling their feet."><h3>Enter</h3><p>Step on and a glowing ring opens at your feet, with two slow arcs orbiting every 15–20 seconds. Each person keeps their own colour.</p></li>
+        <li data-img="img/prog_2_ripple.jpg" data-cap="A second person arrives: one ripple announces them."><h3>Be noticed</h3><p>A second person arrives and a single ripple spreads across the sky, once per arrival, never re-triggered by tracking flicker.</p></li>
+        <li data-img="img/prog_3_thread.jpg" data-cap="Pause near someone: a thread grows, one pulse each way."><h3>Connect</h3><p>Pause within about 1.6 m for a second and a thread of light grows between you, sending one pulse each way. Then a quiet question appears.</p></li>
+        <li data-img="img/prog_4_constellation.jpg" data-cap="Groups form a sparse constellation, with a question for the people in it."><h3>Form</h3><p>Groups become a sparse constellation, up to seven people. Triangles pulse softly. The clutter of the cosmos fades so people are the stars.</p></li>
+        <li data-img="img/prog_5_calm_again.jpg" data-cap="Walk apart: threads dissolve and each ring eases back to a calm orbit."><h3>Let go</h3><p>Walk apart and the thread dissolves back into stardust. Everyone eases back into a calm solo orbit, nothing ever speeds up or shouts.</p></li>
+      </ol>
+      <figure class="stage reveal" id="stage"><figcaption id="stageCap"></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="floor">
+  <div class="wrap">
+    <div class="label reveal">03 · The real floor</div>
+    <h2 class="reveal">Built and tested in one afternoon.</h2>
+    <p class="lead reveal">A projector aimed at the floor, a phone on a tripod as the camera, blue tape for the play area and two poster easels. Everything below is the actual installation.</p>
+    <div class="gallery reveal">
+      <figure class="g-a"><img src="img/install_wide.jpg" alt="The finished installation: a taped floor with the projected sky framed by two poster easels" loading="lazy"><figcaption>The finished floor, framed by the posters.</figcaption></figure>
+      <figure class="g-b"><img style="object-position:top" src="img/t1530_two.jpg" alt="Control window showing two people tracked on the floor with a thread between them" loading="lazy"><figcaption>15:30 · two people tracked, the thread forms between them.</figcaption></figure>
+      <figure class="g-c"><img src="img/t1502_trial.jpg" alt="Live trial: the camera finds a person's feet" loading="lazy"><figcaption>15:02 · first live trial: the camera finds their feet.</figcaption></figure>
+      <figure class="g-d"><img src="img/install_tape.jpg" alt="Taping and roping off the floor" loading="lazy"><figcaption>Taping and roping off the space.</figcaption></figure>
+      <figure class="g-e"><img src="img/camera_tripod.jpg" alt="The phone camera on a tripod watching the floor" loading="lazy"><figcaption>A phone on a tripod is the only sensor.</figcaption></figure>
+      <figure class="g-c"><img src="img/install_arch.jpg" alt="The floor under the arch" loading="lazy"><figcaption>The floor under the Hatchery arch.</figcaption></figure>
+      <figure class="g-d"><img src="img/t1112_first_projection.jpg" alt="First projection on the floor" loading="lazy"><figcaption>11:12 · the very first projection.</figcaption></figure>
+      <figure class="g-e"><img src="img/control_live.jpg" alt="Laptop control window with camera preview and debug overlay" loading="lazy"><figcaption>The laptop control window: camera, tracks, floor mask.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="how">
+  <div class="wrap">
+    <div class="label reveal">04 · How it works</div>
+    <h2 class="reveal">From a camera frame<br>to a thread of light.</h2>
+    <p class="lead reveal">Everything runs live on one laptop in Python. No video files, no pre-rendered animation. Every star is drawn every frame.</p>
+    <div class="pipe reveal" id="pipe">
+      <svg viewBox="0 0 1180 190" role="img" aria-label="Pipeline: phone camera, YOLO11 pose, tracker, floor mapping, Pygame sky, projector">
+        <path class="track" id="pipePath" d="M100 95 H1080"/>
+        <g id="pipeDots"></g>
+        <g class="node" transform="translate(10,40)"><rect width="180" height="110" rx="8"/><text x="18" y="44">Phone camera</text><text class="sub" x="18" y="68">DroidCam MJPEG over Wi-Fi</text><text class="sub" x="18" y="86">newest frame only</text></g>
+        <g class="node" transform="translate(208,40)"><rect width="180" height="110" rx="8"/><text x="18" y="44">YOLO11 pose</text><text class="sub" x="18" y="68">ankle keypoints → feet</text><text class="sub" x="18" y="86">cropped to the taped box</text></g>
+        <g class="node" transform="translate(406,40)"><rect width="180" height="110" rx="8"/><text x="18" y="44">Tracker</text><text class="sub" x="18" y="68">stable IDs, velocity</text><text class="sub" x="18" y="86">prediction, rejoin grace</text></g>
+        <g class="node" transform="translate(604,40)"><rect width="180" height="110" rx="8"/><text x="18" y="44">Floor mapping</text><text class="sub" x="18" y="68">homography camera → floor</text><text class="sub" x="18" y="86">metres, keystone-correct</text></g>
+        <g class="node" transform="translate(802,40)"><rect width="180" height="110" rx="8"/><text x="18" y="44">The sky</text><text class="sub" x="18" y="68">Pygame, additive glow</text><text class="sub" x="18" y="86">rings, threads, ripples</text></g>
+        <g class="node" transform="translate(1000,40)"><rect width="170" height="110" rx="8"/><text x="18" y="44">Projector</text><text class="sub" x="18" y="68">fullscreen on display 2</text><text class="sub" x="18" y="86">onto the floor</text></g>
+      </svg>
+      <div class="pipe-mobile">
+        <div><b>Phone camera</b><span class="muted">DroidCam MJPEG over Wi-Fi, newest frame only</span></div>
+        <div><b>YOLO11 pose</b><span class="muted">Ankle keypoints become a foot point, only inside the tape</span></div>
+        <div><b>Tracker</b><span class="muted">Stable IDs, velocity prediction, rejoin grace</span></div>
+        <div><b>Floor mapping</b><span class="muted">Homography from camera pixels to floor metres</span></div>
+        <div><b>The sky</b><span class="muted">Pygame additive glow: rings, threads, ripples</span></div>
+        <div><b>Projector</b><span class="muted">Fullscreen on the second display</span></div>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="reveal"><h3>Feet, not bodies</h3><p>Pose keypoints give the ankles; the foot point is pulled toward the bottom of the person's box, so the ring lands under your feet even when one leg is hidden.</p></div>
+      <div class="reveal"><h3>Circles on a skewed floor</h3><p>The projector hits the floor at an angle. Rings, arcs and ripples are drawn as true circles in floor metres and warped back, so they look round to the person standing in them.</p></div>
+      <div class="reveal"><h3>Calm by design</h3><p>A thread needs a one-second pause, survives half-second dropouts and dissolves with grace. One ripple per arrival. Orbits never speed up.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s cal" id="calibration">
+  <div class="wrap">
+    <div class="label reveal">05 · Calibration</div>
+    <h2 class="reveal">Rings that missed your feet,<br>and how we fixed them.</h2>
+    <p class="lead reveal">We recalibrated six times by hand before building a verified auto-calibration: press <span class="key">U</span> and the projector draws numbered markers, the camera reads them, and the app checks itself before saving anything.</p>
+    <div class="cal-grid">
+      <figure class="reveal"><img src="img/grid_A.jpg" alt="First calibration grid of ArUco markers projected on the floor" loading="lazy"><figcaption><b>1 · Markers.</b> A grid of numbered ArUco markers, matched by ID so camera orientation never matters.</figcaption></figure>
+      <figure class="reveal"><img src="img/grid_D.jpg" alt="Adaptive markers pre-shaped to look square to the camera" loading="lazy"><figcaption><b>2 · Pre-shaped.</b> Far markers are drawn stretched so they look square to a low camera, then fitted robustly.</figcaption></figure>
+      <figure class="reveal"><img src="img/verify_annotated.jpg" alt="Verification targets with measured error at the centre and four corners" loading="lazy"><figcaption><b>3 · Verified.</b> Five targets are projected and measured: 0–2 cm error. If it fails, the old calibration is kept.</figcaption></figure>
+    </div>
+    <div class="compare reveal" id="compare" style="--x:50%">
+      <img src="img/ring_off2.jpg" alt="Before: the ring lands beside the person's feet">
+      <img class="after" src="img/ring_on.jpg" alt="After: the ring lands under the person's feet">
+      <span class="tag l">Before</span><span class="tag r">After</span>
+      <div class="bar"></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare before and after calibration">
+    </div>
+  </div>
+</section>
+
+<section class="s" id="scenes">
+  <div class="wrap">
+    <div class="label reveal">06 · Three skies</div>
+    <h2 class="reveal">One idea, three moods.</h2>
+    <div class="scenes">
+      <article class="scene reveal"><img src="img/01_two_rings.jpg" alt="Under the Sky scene with two rings and a thread" loading="lazy"><div><h3><span class="key">1</span>Under the Sky</h3><p>The hero scene: nebulae, galaxies, a sun and planets orbiting whoever stands alone.</p></div></article>
+      <article class="scene reveal"><img src="img/04_water.jpg" alt="Still Water scene" loading="lazy"><div><h3><span class="key">2</span>Still Water</h3><p>Dark, slowly drifting water with silver glints; rings and threads glow like reflected moonlight.</p></div></article>
+      <article class="scene reveal"><img src="img/05_temple.jpg" alt="Temple Light scene" loading="lazy"><div><h3><span class="key">3</span>Temple Light</h3><p>A warm amber glow with rising embers, like lamp light in a quiet temple.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="posters">
+  <div class="wrap">
+    <div class="label reveal">07 · Visual identity</div>
+    <h2 class="reveal">The posters at the door.</h2>
+    <p class="lead reveal">Two easels frame the floor, one telling people why, one showing how. The site you are reading borrows their gold and night blue.</p>
+    <div class="posters">
+      <figure class="reveal"><img src="posters/poster-experience.jpg" alt="Poster: Under the Same Sky, an interactive experience" loading="lazy"><figcaption>“We are not meant to shine alone.”</figcaption></figure>
+      <figure class="reveal"><img src="posters/poster-connection.jpg" alt="Poster: the idea, how it works, the technology and why it matters" loading="lazy"><figcaption>Enter · Connect · Form · Unite.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="team">
+  <div class="wrap">
+    <div class="label reveal">08 · Team</div>
+    <h2 class="reveal">Two people, one afternoon.</h2>
+    <div class="team">
+      <article class="person reveal">
+        <div class="ring"></div>
+        <h3>Vedarsh Mishra</h3>
+        <div class="role">Software &amp; tracking</div>
+        <ul><li>Pose tracking pipeline: camera, YOLO, tracker</li><li>Rendering the sky, rings, threads and scenes</li><li>Calibration, auto-calibration and teach placement</li><li>Simulation and automated tests</li></ul>
+        <a class="gh" href="https://github.com/pathseekingscholar">@pathseekingscholar ↗</a>
+      </article>
+      <article class="person reveal">
+        <div class="ring"></div>
+        <h3>Uladzislau (Vlad) Hoila</h3>
+        <div class="role">Concept, space &amp; testing</div>
+        <ul><li>The guiding question and experience design</li><li>Posters and visual identity</li><li>Physical setup: projector, tape, easels, camera</li><li>Walking the floor to test and tune tracking</li></ul>
+        <a class="gh" href="https://github.com/Pafos1k">@Pafos1k ↗</a>
+      </article>
+    </div>
+    <div class="timeline reveal">
+      <div><b>Morning</b><span>Asked the question and settled on the design principle.</span></div>
+      <div><b>11:12</b><span>Projector on the floor, phone camera streaming to the laptop.</span></div>
+      <div><b>12:19</b><span>First night sky rendered by our code; first simulations of 0 to 4 people.</span></div>
+      <div><b>15:02</b><span>First live trials with a person tracked; rings fixed to look round on a skewed floor.</span></div>
+      <div><b>16:52</b><span>Auto-calibration passes with pre-shaped markers, 0–2 cm error.</span></div>
+      <div><b>17:21</b><span>Final calibration saved. Ready for the Hatchery.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="run">
+  <div class="wrap">
+    <div class="label reveal">09 · Run it yourself</div>
+    <h2 class="reveal">Try it with no camera at all.</h2>
+    <div class="run">
+      <pre class="reveal"><span class="c"># install (Windows, Python 3.10+)</span>
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+
+<span class="c"># two keyboard people, no camera</span>
+.venv\Scripts\python main.py --demo
+
+<span class="c"># a scripted crowd of 0–7 people</span>
+.venv\Scripts\python main.py --sim
+
+<span class="c"># live: phone camera by IP, or a webcam index</span>
+.venv\Scripts\python main.py --camera 192.168.1.20
+.venv\Scripts\python main.py --camera 0</pre>
+      <div class="keys reveal">
+        <span class="key">1 2 3</span><span>Switch scene</span>
+        <span class="key">WASD</span><span>Move demo person A (arrows for B)</span>
+        <span class="key">U</span><span>Auto-calibrate from the projected markers</span>
+        <span class="key">G</span><span>Type the measured floor size</span>
+        <span class="key">Y</span><span>Teach placement: click where the ring should be</span>
+        <span class="key">J</span><span>Simulated crowd</span>
+        <span class="key">L</span><span>Questions on / off</span>
+        <span class="key">V</span><span>Quiet ambience on / off</span>
+        <span class="key">Esc ×2</span><span>Quit</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><div class="big">We are not meant to shine alone.</div><div>Under the Same Sky · The Hatchery · Group 4</div></div>
+    <div><a href="https://github.com/pathseekingscholar/under-the-same-sky">Source on GitHub</a> · <a href="story.html">Full story</a> · <a href="Under_the_Same_Sky.pdf">PDF</a></div>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image viewer"><button type="button" aria-label="Close">×</button><div><img alt=""><p></p></div></div>
+
+<script>
+(() => {
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- hero sky ---------- */
+const cv = document.getElementById('sky'), cx = cv.getContext('2d');
+const hint = document.getElementById('hint'), heroQ = document.getElementById('heroQ');
+const COLORS = ['127,227,255','182,155,255','255,201,120','140,255,200','255,150,200'];
+const QUESTIONS = ['Who taught you to look up?','What do you two share?','Where do you feel most at home?','Who would you call tonight?'];
+let W, H, DPR, stars = [], neb = [], people = [], links = new Map(), ripples = [], dust = [];
+let me = {x: 0, y: 0, tx: 0, ty: 0, col: COLORS[0], still: 0, active: false, r: 34, phase: 0};
+let t0 = performance.now(), last = t0, qIdx = 0, qShown = 0;
+
+function resize(){
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR; cx.setTransform(DPR,0,0,DPR,0,0);
+  const n = Math.round(W * H / 2600);
+  stars = Array.from({length: n}, () => ({x: Math.random()*W, y: Math.random()*H, r: Math.random()**3*1.8+.2, p: Math.random()*6.28, s: .5+Math.random()*2}));
+  neb = Array.from({length: 7}, (_, i) => ({x: Math.random()*W, y: Math.random()*H, r: (.25+Math.random()*.35)*Math.max(W,H), c: i%3===0?'90,60,200':i%3===1?'40,120,200':'160,60,180', a: .06+Math.random()*.06, v: (Math.random()-.5)*6}));
+  if (!people.length){
+    people = [[.64,.3],[.84,.5],[.7,.74]].map(([fx,fy],i) => ({x: 0, y: 0, fx, fy, col: COLORS[i+1], r: 30, phase: Math.random()*6, seed: Math.random()*100}));
+    me.x = me.tx = W*.45; me.y = me.ty = H*.4;
+  }
+}
+addEventListener('resize', resize); resize();
+
+const hero = cv.parentElement;
+function point(e){ const r = cv.getBoundingClientRect(); const p = e.touches ? e.touches[0] : e;
+  me.tx = p.clientX - r.left; me.ty = p.clientY - r.top;
+  if (!me.active){ me.active = true; me.x = me.tx; me.y = me.ty; ripples.push({x: me.x, y: me.y, r: 0, col: me.col}); }
+  hint.style.opacity = 0; }
+hero.addEventListener('pointermove', point); hero.addEventListener('touchmove', point, {passive: true});
+hero.addEventListener('pointerleave', () => { me.active = false; });
+
+function ring(x, y, r, col, a, t){
+  const g = cx.createRadialGradient(x, y, 0, x, y, r*2.2);
+  g.addColorStop(0, `rgba(255,255,255,${.9*a})`); g.addColorStop(.12, `rgba(${col},${.55*a})`); g.addColorStop(.5, `rgba(${col},${.08*a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r*2.2, 0, 6.283); cx.fill();
+  cx.lineWidth = 2; cx.strokeStyle = `rgba(${col},${.9*a})`; cx.shadowColor = `rgba(${col},1)`; cx.shadowBlur = 14;
+  cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.stroke();
+  cx.lineWidth = 1.2; cx.shadowBlur = 6;
+  for (let k = 0; k < 2; k++){ const a0 = t*(k?0.31:0.37)*(k?-1:1) + k*3; const rr = r*(1.32+k*.2);
+    cx.strokeStyle = `rgba(${col},${.5*a})`; cx.beginPath(); cx.arc(x, y, rr, a0, a0+1.1); cx.stroke();
+    cx.fillStyle = `rgba(255,255,255,${.9*a})`; cx.beginPath(); cx.arc(x+Math.cos(a0+1.1)*rr, y+Math.sin(a0+1.1)*rr, 1.8, 0, 6.283); cx.fill(); }
+  cx.shadowBlur = 0;
+}
+
+function frame(now){
+  const dt = Math.min(.05, (now - last)/1000); last = now; const t = (now - t0)/1000;
+  cx.globalCompositeOperation = 'source-over';
+  cx.fillStyle = '#05070f'; cx.fillRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'lighter';
+  for (const n of neb){ const x = n.x + Math.sin(t*.03+n.v)*40, y = n.y + Math.cos(t*.025+n.v)*30;
+    const g = cx.createRadialGradient(x, y, 0, x, y, n.r); g.addColorStop(0, `rgba(${n.c},${n.a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = g; cx.fillRect(x-n.r, y-n.r, n.r*2, n.r*2); }
+  for (const s of stars){ const a = .35 + .65*Math.abs(Math.sin(t*s.s*.5 + s.p)); cx.fillStyle = `rgba(230,236,255,${a})`;
+    cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill(); }
+
+  // people wander slowly around home
+  for (const p of people){ p.x = W*p.fx + Math.sin(t*.23 + p.seed)*W*.04; p.y = H*p.fy + Math.cos(t*.19 + p.seed*1.3)*H*.05; }
+  // me
+  const mv = Math.hypot(me.tx - me.x, me.ty - me.y);
+  me.x += (me.tx - me.x)*Math.min(1, dt*8); me.y += (me.ty - me.y)*Math.min(1, dt*8);
+  me.still = mv < 4 ? me.still + dt : Math.max(0, me.still - dt*3);
+
+  // links: me <-> each person
+  const all = me.active ? [me, ...people] : people;
+  for (const p of people){
+    const key = p.seed, d = Math.hypot(p.x - me.x, p.y - me.y), near = me.active && d < Math.min(W,H)*.42;
+    let L = links.get(key);
+    if (near && me.still > .9 && !L){ L = {grow: 0, pulses: [0, 1], fade: 1}; links.set(key, L); ripples.push({x: p.x, y: p.y, r: 0, col: p.col}); qShown = t; heroQ.textContent = QUESTIONS[qIdx++ % QUESTIONS.length]; heroQ.style.left = (me.x+p.x)/2+'px'; heroQ.style.top = (me.y+p.y)/2 - 26 +'px'; heroQ.style.opacity = 1; }
+    if (L){
+      if (!near) L.fade -= dt*.8; else L.fade = Math.min(1, L.fade + dt);
+      if (L.fade <= 0){ links.delete(key); for (let k=0;k<14;k++) dust.push({x: me.x+(p.x-me.x)*Math.random(), y: me.y+(p.y-me.y)*Math.random(), vx:(Math.random()-.5)*20, vy:(Math.random()-.5)*20, a: 1, col: p.col}); continue; }
+      L.grow = Math.min(1, L.grow + dt*.9);
+      const ex = me.x + (p.x - me.x)*L.grow, ey = me.y + (p.y - me.y)*L.grow;
+      const g = cx.createLinearGradient(me.x, me.y, p.x, p.y); g.addColorStop(0, `rgba(${me.col},${.8*L.fade})`); g.addColorStop(1, `rgba(${p.col},${.8*L.fade})`);
+      cx.strokeStyle = g; cx.lineWidth = 1.6; cx.shadowColor = '#fff'; cx.shadowBlur = 10;
+      cx.beginPath(); cx.moveTo(me.x, me.y); cx.lineTo(ex, ey); cx.stroke(); cx.shadowBlur = 0;
+      if (L.grow >= 1) L.pulses = L.pulses.map((q, i) => q < 0 ? q : (i ? q - dt*.5 : q + dt*.5)).map(q => (q > 1 || q < 0) ? -1 : q);
+      for (const q of L.pulses) if (q >= 0 && L.grow >= 1){ const px = me.x + (p.x-me.x)*q, py = me.y + (p.y-me.y)*q;
+        const pg = cx.createRadialGradient(px, py, 0, px, py, 14); pg.addColorStop(0, `rgba(255,255,255,${L.fade})`); pg.addColorStop(1, 'rgba(255,255,255,0)');
+        cx.fillStyle = pg; cx.beginPath(); cx.arc(px, py, 14, 0, 6.283); cx.fill(); }
+    }
+  }
+  if (t - qShown > 6) heroQ.style.opacity = 0;
+
+  for (const r of ripples){ r.r += dt*Math.max(W,H)*.32; const a = Math.max(0, 1 - r.r/(Math.max(W,H)*.7));
+    cx.strokeStyle = `rgba(${r.col},${.35*a})`; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(r.x, r.y, r.r, 0, 6.283); cx.stroke(); }
+  ripples = ripples.filter(r => r.r < Math.max(W,H)*.7);
+  for (const d of dust){ d.x += d.vx*dt; d.y += d.vy*dt; d.a -= dt*.6; cx.fillStyle = `rgba(${d.col},${Math.max(0,d.a)})`; cx.beginPath(); cx.arc(d.x, d.y, 1.4, 0, 6.283); cx.fill(); }
+  dust = dust.filter(d => d.a > 0);
+
+  for (const p of people) ring(p.x, p.y, p.r, p.col, .9, t + p.phase);
+  if (me.active) ring(me.x, me.y, me.r, me.col, 1, t);
+  // idle demo: when no cursor, a ghost drifts in so the page shows the moment by itself
+  if (!me.active && !reduce){
+    const gx = W*(.5 + .1*Math.sin(t*.12)), gy = H*(.42 + .08*Math.cos(t*.1));
+    const p = people[0], k = (Math.sin(t*.35)+1)/2;
+    ring(gx, gy, 30, COLORS[0], .7, t);
+    if (k > .55){ const a = (k - .55)/.45; cx.strokeStyle = `rgba(200,230,255,${.6*a})`; cx.lineWidth = 1.4; cx.beginPath(); cx.moveTo(gx, gy); cx.lineTo(gx + (p.x-gx)*a, gy + (p.y-gy)*a); cx.stroke(); }
+  }
+  if (!reduce || !frame.drawn){ frame.drawn = true; requestAnimationFrame(frame); }
+}
+let heroVisible = true;
+new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !heroVisible){ last = performance.now(); requestAnimationFrame(frame); } heroVisible = v; }).observe(hero);
+const _f = frame; frame = function(now){ if (heroVisible) _f(now); };
+requestAnimationFrame(frame);
+
+/* ---------- reveal on scroll ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12, rootMargin: '0px 0px -40px'});
+document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 3)*90 + 'ms'; io.observe(el); });
+
+/* ---------- progression stage ---------- */
+const steps = [...document.querySelectorAll('#steps li')], stage = document.getElementById('stage'), cap = document.getElementById('stageCap');
+const imgs = steps.map(li => { const im = new Image(); im.src = li.dataset.img; im.alt = li.dataset.cap; stage.insertBefore(im, cap); return im; });
+function pick(i){ steps.forEach((li, j) => li.classList.toggle('on', i === j)); imgs.forEach((im, j) => im.classList.toggle('on', i === j)); cap.textContent = steps[i].dataset.cap; }
+pick(0);
+steps.forEach((li, i) => { li.addEventListener('click', () => pick(i)); li.addEventListener('mouseenter', () => pick(i)); });
+const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) pick(steps.indexOf(e.target)); }), {rootMargin: '-45% 0px -45% 0px'});
+steps.forEach(li => so.observe(li));
+
+/* ---------- pipeline dots ---------- */
+const dots = document.getElementById('pipeDots');
+if (!reduce){ for (let i = 0; i < 7; i++){ const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('r', 4); c.setAttribute('cy', 95); c.setAttribute('fill', i%2 ? '#7fe3ff' : '#e8c38f'); c.style.filter = 'drop-shadow(0 0 6px currentColor)'; dots.appendChild(c); }
+  (function run(now){ [...dots.children].forEach((c, i) => { const u = ((now/1000*.09) + i/7) % 1; c.setAttribute('cx', 100 + u*980); c.setAttribute('opacity', Math.sin(u*Math.PI)); }); requestAnimationFrame(run); })(0); }
+
+/* ---------- before / after ---------- */
+const cmp = document.getElementById('compare');
+cmp.querySelector('input').addEventListener('input', e => cmp.style.setProperty('--x', e.target.value + '%'));
+
+/* ---------- lightbox ---------- */
+const lb = document.getElementById('lb'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('p');
+document.querySelectorAll('.gallery img, .cal-grid img, .posters img').forEach(im => im.addEventListener('click', () => {
+  lbImg.src = im.src; lbImg.alt = im.alt; lbCap.textContent = im.closest('figure')?.querySelector('figcaption')?.textContent || im.alt; lb.classList.add('open'); lb.querySelector('button').focus(); }));
+const close = () => lb.classList.remove('open');
+lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'BUTTON') close(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
+</body>
+</html>
