@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Under the Same Sky</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  :root {
+    --ink: #e9ecf5; --muted: #a3abc4; --dim: #6f7896;
+    --bg: #070b1c; --panel: #0f1630; --line: #24305a;
+    --gold: #d9b878; --cyan: #7fd3ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 8.5in; height: 11in; padding: 0.6in 0.65in 0.5in; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page;
+    background: radial-gradient(ellipse at 85% 0%, #1a2350 0%, rgba(7,11,28,0) 55%), var(--bg); }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h1, h2, h3 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; margin: 0; color: #fff; }
+  h2 { font-size: 30pt; line-height: 1.05; margin-bottom: 6pt; }
+  h3 { font-size: 15pt; margin: 0 0 4pt; color: var(--gold); }
+  p { margin: 0 0 8pt; }
+  .kicker { font-size: 8pt; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 8pt; font-weight: 600; }
+  .lede { font-size: 12pt; color: var(--muted); max-width: 6.4in; margin-bottom: 14pt; }
+  .foot { position: absolute; left: .65in; right: .65in; bottom: .3in; display: flex; justify-content: space-between;
+    font-size: 7.5pt; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; border-top: 1px solid var(--line); padding-top: 6pt; }
+  img { display: block; width: 100%; border-radius: 6px; object-fit: cover; }
+  figure { margin: 0; }
+  figcaption { font-size: 8pt; color: var(--dim); margin-top: 4pt; line-height: 1.35; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10pt; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12pt 14pt; }
+  .card p:last-child { margin-bottom: 0; }
+  .q { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 24pt; line-height: 1.2; color: #fff; border-left: 3px solid var(--gold); padding-left: 16pt; margin: 6pt 0 18pt; }
+  .tag { display: inline-block; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; padding: 2pt 7pt; border-radius: 99px; border: 1px solid var(--line); color: var(--cyan); margin-bottom: 6pt; }
+  .bad { color: #ff9b8a; border-color: #5a2a2a; }
+  .good { color: #8be0b0; border-color: #24563d; }
+  ul { margin: 0 0 8pt; padding-left: 14pt; } li { margin-bottom: 3pt; }
+  .num { font-family: "Cormorant Garamond", Georgia, serif; font-size: 26pt; color: var(--gold); line-height: 1; }
+  .step { display: grid; grid-template-columns: 34pt 1fr; gap: 6pt; margin-bottom: 10pt; }
+  .step b { color: #fff; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 8pt; color: var(--muted); background: #0a0f24; border: 1px solid var(--line); border-radius: 6px; padding: 8pt 10pt; white-space: pre-wrap; line-height: 1.45; }
+  .pipe { display: flex; align-items: stretch; gap: 6pt; margin: 6pt 0 14pt; }
+  .pipe div { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8pt; font-size: 8.5pt; color: var(--muted); }
+  .pipe div b { display: block; color: #fff; font-size: 9.5pt; margin-bottom: 2pt; }
+  .pipe span { align-self: center; color: var(--gold); }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  td, th { text-align: left; padding: 6pt 8pt; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 7.5pt; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
+  td:first-child { color: var(--gold); white-space: nowrap; font-weight: 500; }
+
+  /* cover */
+  .cover { padding: 0; }
+  .cover .hero { position: absolute; inset: 0; background: url(img/floor_v1.jpg) center 70%/cover; }
+  .cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,11,28,.95) 0%, rgba(7,11,28,.55) 32%, rgba(7,11,28,.15) 55%, rgba(7,11,28,.95) 100%); }
+  .cover .top { position: absolute; top: .8in; left: .75in; right: .75in; }
+  .cover h1 { font-size: 64pt; line-height: .95; }
+  .cover .tagline { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 20pt; color: var(--gold); margin-top: 12pt; }
+  .cover .bottom { position: absolute; bottom: .7in; left: .75in; right: .75in; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14pt; }
+  .cover .bottom div { border-top: 1px solid rgba(217,184,120,.5); padding-top: 8pt; font-size: 9pt; color: var(--muted); }
+  .cover .bottom b { display: block; color: #fff; font-size: 11pt; font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- 1 COVER -->
+<section class="page cover">
+  <div class="hero"></div><div class="shade"></div>
+  <div class="top">
+    <div class="kicker">Make Eagles · Group 4 · An interactive installation</div>
+    <h1>Under the<br>Same Sky</h1>
+    <div class="tagline">We are not meant to shine alone.</div>
+  </div>
+  <div class="bottom">
+    <div><b>Team</b>Vedarsh Mishra<br>Uladzislau (Vlad) Hoila</div>
+    <div><b>What it is</b>A projected night sky on the floor that draws threads of light between people who stop near each other</div>
+    <div><b>Presenting</b>The Hatchery · Group 4</div>
+  </div>
+</section>
+
+<!-- 2 THE QUESTION -->
+<section class="page">
+  <div class="kicker">01 · Where it started</div>
+  <h2>One question</h2>
+  <p class="lede">We did not start with a projector or a camera. We started by asking ourselves, and the people around us, a single question.</p>
+  <div class="q">"When have you felt connected to something bigger than yourself, without anyone telling you what it meant?"</div>
+  <p>The answers were very different from one another:</p>
+  <div class="grid2" style="margin:8pt 0 16pt">
+    <div class="card"><h3>Singing with family</h3><p>Voices that only make sense together.</p></div>
+    <div class="card"><h3>Looking up at the night sky</h3><p>Feeling small and part of something at once.</p></div>
+    <div class="card"><h3>Sitting in a temple</h3><p>Quiet, shared space with strangers.</p></div>
+    <div class="card"><h3>Making something by hand</h3><p>Building alongside people you love.</p></div>
+  </div>
+  <div class="card" style="border-color:#5b4a26;background:#141327">
+    <div class="tag" style="color:var(--gold);border-color:#5b4a26">The design principle we took from it</div>
+    <p style="font-size:13pt;color:#fff;margin-bottom:4pt">Give people something meaningful to do <i>together</i>, and leave room for them to interpret it for themselves.</p>
+    <p style="color:var(--muted)">None of those moments came with an explanation attached. They were shared, simple, and open. We think that is the basis of most spirituality, and it became the brief for everything we built.</p>
+  </div>
+  <div class="grid3" style="margin-top:14pt">
+    <figure><img src="img/t1609_live.jpg" style="height:1.15in"><figcaption>Live test, 16:09: the ring follows a foot.</figcaption></figure>
+    <figure><img src="img/install_wide.jpg" style="height:1.15in"><figcaption>The finished floor in the Hatchery.</figcaption></figure>
+    <figure><img src="img/install_tape.jpg" style="height:1.15in"><figcaption>Taping and roping off the space.</figcaption></figure>
+  </div>
+  <div class="foot"><span>Under the Same Sky</span><span>2 / 10</span></div>
+</section>
+
+<!-- 3 WHY THIS PROJECT -->
+<section class="page">
+  <div class="kicker">02 · Why we chose this project</div>
+  <h2>A sky you share with whoever is next to you</h2>
+  <p class="lede">Every answer we heard had a sky, a room, or a table that people were <i>under</i> together. We wanted to build that feeling into a place anyone could walk into.</p>
+  <div class="grid2" style="align-items:start">
+    <div>
+      <h3>Why a night sky</h3>
+      <p>Almost every culture has looked up at the same stars and found meaning in them. It is one of the few experiences that belongs to no single tradition, so it leaves room for everyone's own interpretation.</p>
+      <h3>Why the floor</h3>
+      <p>Screens put people side by side, facing a device. A floor puts people face to face. You do not need to know how to use it: you just walk in.</p>
+      <h3>Why it only reacts to people together</h3>
+      <p>One person gets a calm orbit of light. Two people who pause near each other get a thread between them. The installation only becomes beautiful when strangers are close, so the "goal" is simply to be present with someone.</p>
+      <h3>Why no instructions</h3>
+      <p>There is no score and no text telling you what it means. Like the moments in our question, people make up their own meaning.</p>
+    </div>
+    <div style="display:grid;gap:8pt">
+      <figure><img src="img/t1502_trial.jpg" style="height:2.15in"><figcaption>Trial, 15:02: one of us stands on the floor. The camera finds their feet (green) and the sky draws their ring.</figcaption></figure>
+      <figure><img src="img/t1530_two.jpg" style="height:2.15in"><figcaption>Trial, 15:30: two people on the floor, testing whether the thread forms between them.</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span>Under the Same Sky</span><span>3 / 10</span></div>
+</section>
+
+<!-- 4 WHAT IT IS -->
+<section class="page">
+  <div class="kicker">03 · What this project is about</div>
+  <h2>How the experience works</h2>
+  <p class="lede">A projector turns a taped area of floor into a slowly drifting night sky. A camera watches the space and the software tracks where each person's feet are.</p>
+  <div class="grid2">
+    <div>
+      <div class="step"><div class="num">01</div><div><b>Enter.</b> Step onto the floor and a ring of light opens at your feet, with two slow orbits in your own colour (cyan, violet, amber, mint or rose).</div></div>
+      <div class="step"><div class="num">02</div><div><b>Arrive.</b> A single soft wave goes out from you. When it reaches someone else, their orbit briefly brightens: the room notices you.</div></div>
+      <div class="step"><div class="num">03</div><div><b>Connect.</b> Pause within about 1.6 m of someone for a second and a thread of light grows between you, with a pulse travelling each way.</div></div>
+      <div class="step"><div class="num">04</div><div><b>Form.</b> More people make a constellation. Every newcomer always gets at least one thread.</div></div>
+      <div class="step"><div class="num">05</div><div><b>Let go.</b> Walk apart and the thread dissolves back into stars. The sky returns to calm.</div></div>
+      <p style="color:var(--muted);font-size:9pt">Optional quiet prompts can appear beside a thread (for example, a question for the pair to answer together) to start a conversation.</p>
+    </div>
+    <div style="display:grid;gap:8pt">
+      <figure><img src="img/prog_1_alone.jpg" style="height:1.35in"><figcaption>One person: a calm orbit.</figcaption></figure>
+      <figure><img src="img/prog_3_thread.jpg" style="height:1.35in"><figcaption>Two people pause: a thread forms.</figcaption></figure>
+      <figure><img src="img/prog_4b_seven.jpg" style="height:1.35in"><figcaption>A group becomes a constellation.</figcaption></figure>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:6pt">
+    <figure><img src="img/01_two_rings.jpg" style="height:1.05in"><figcaption>Scene 1: Under the Sky</figcaption></figure>
+    <figure><img src="img/04_water.jpg" style="height:1.05in"><figcaption>Scene 2: Still Water</figcaption></figure>
+    <figure><img src="img/05_temple.jpg" style="height:1.05in"><figcaption>Scene 3: Temple Light</figcaption></figure>
+  </div>
+  <div class="foot"><span>Under the Same Sky</span><span>4 / 10</span></div>
+</section>
+
+<!-- 5 FIRST ITERATION -->
+<section class="page">
+  <div class="kicker">04 · Iteration 1</div>
+  <h2>The first floor test</h2>
+  <p class="lede">The first version was a small taped square in the makerspace, a projector pointed at the floor, and a phone streaming video over Wi-Fi as the camera.</p>
+  <div class="grid3" style="margin-bottom:12pt">
+    <figure><img src="img/t1112_first_projection.jpg" style="height:1.2in"><figcaption>11:12, the phone camera's first view of the projection (DroidCam).</figcaption></figure>
+    <figure><img src="img/t1139_first_calibration.jpg" style="height:1.2in"><figcaption>11:39, first calibration: the tape square seen by the camera.</figcaption></figure>
+    <figure><img src="img/t1219_first_sky.jpg" style="height:1.2in"><figcaption>12:19, the first sky rendered by our code.</figcaption></figure>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <figure><img src="img/floor_v1.jpg" style="height:4.1in"><figcaption>First test standing on it: the ring appears at a foot, but room light washes it out and the body's shadow cuts across.</figcaption></figure>
+    <div>
+      <h3>What we learned</h3>
+      <ul>
+        <li><b>The idea worked.</b> Even a faint ring under your shoe made people stop and look down.</li>
+        <li><b>Light was the enemy.</b> A bright room flattens a dark sky, so we raised glow, star and nebula brightness and added live controls to tune them on site.</li>
+        <li><b>Shadows matter.</b> The projector had to be placed so people's bodies did not block their own ring.</li>
+        <li><b>The floor was too small</b> for more than one or two people, so we moved to a larger taped area.</li>
+        <li><b>The phone camera lags</b> about 2 seconds, which later broke calibration (see page 7).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Under the Same Sky</span><span>5 / 10</span></div>
+</section>
+
+<!-- 6 SOFTWARE -->
+<section class="page">
+  <div class="kicker">05 · The software</div>
+  <h2>From a camera frame to a thread of light</h2>
+  <p class="lede">Everything on the floor is drawn live in Python. No video files: the sky, rings and threads are generated each frame and react to real positions.</p>
+  <div class="pipe">
+    <div><b>Camera</b>Phone over Wi-Fi (DroidCam) or webcam</div><span>→</span>
+    <div><b>YOLO11 pose</b>Finds each person's ankles</div><span>→</span>
+    <div><b>Tracker</b>Keeps an identity and colour per person</div><span>→</span>
+    <div><b>Calibration</b>Maps camera pixels to floor metres</div><span>→</span>
+    <div><b>Pygame</b>Renders the sky to the projector</div>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <div>
+      <h3>Key decisions</h3>
+      <ul>
+        <li><b>Feet, not bodies.</b> Each person's floor point is the average of their confident ankle keypoints, falling back to the bottom of their bounding box.</li>
+        <li><b>Real-world units.</b> Ring size and link distance are in metres, so a bigger floor still feels human-scale.</li>
+        <li><b>Calm by design.</b> Orbits never spin faster when people connect. Threads only form after a one-second pause, so walking past someone doesn't count.</li>
+        <li><b>Forgiving tracking.</b> If the camera loses someone for under 3 seconds, they keep the same colour and don't trigger a new arrival.</li>
+        <li><b>A laptop control window</b> shows the camera, tracked feet and status, so nothing technical is ever drawn on the floor.</li>
+      </ul>
+      <h3>Testing without people</h3>
+      <p>We wrote a scripted simulation of 0 to 4 people (empty, solo, pair, triangle, web, crossing, leaving) and automated self-tests that check every stage, so we could work on the visuals without anyone standing on the floor.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6pt">
+      <figure><img src="img/prog_0_empty_cosmos.jpg" style="height:1.05in"><figcaption>Empty floor</figcaption></figure>
+      <figure><img src="img/prog_1_alone.jpg" style="height:1.05in"><figcaption>One person</figcaption></figure>
+      <figure><img src="img/prog_2_ripple.jpg" style="height:1.05in"><figcaption>Arrival wave</figcaption></figure>
+      <figure><img src="img/prog_3_thread.jpg" style="height:1.05in"><figcaption>Thread</figcaption></figure>
+      <figure><img src="img/prog_4_constellation.jpg" style="height:1.05in"><figcaption>Constellation</figcaption></figure>
+      <figure><img src="img/prog_5_calm_again.jpg" style="height:1.05in"><figcaption>Calm again</figcaption></figure>
+      <figure style="grid-column:span 2"><img src="img/sim_3_triangle.jpg" style="height:1.4in"><figcaption>Simulation: three people, with a shared prompt beside a thread.</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><span>Under the Same Sky</span><span>6 / 10</span></div>
+</section>
+
+<!-- 7 DEBUGGING -->
+<section class="page">
+  <div class="kicker">06 · What didn't work</div>
+  <h2>Debugging: rings that missed your feet</h2>
+  <p class="lede">The hardest problem was not the visuals. It was making the ring land <i>exactly</i> under a person when the camera and the projector see the floor from different angles.</p>
+  <div class="grid2" style="margin-bottom:10pt">
+    <figure><span class="tag bad">Problem</span><img src="img/ring_off2.jpg" style="height:1.75in"><figcaption>Control window: the camera sees the person, but the ring on the floor sits beside their feet.</figcaption></figure>
+    <figure><span class="tag good">Fixed</span><img src="img/ring_on.jpg" style="height:1.75in"><figcaption>After recalibrating and teaching placement: the ring sits under the person.</figcaption></figure>
+  </div>
+  <table>
+    <tr><th>What broke</th><th>Why</th><th>What we did</th></tr>
+    <tr><td>Manual corner clicking</td><td>Clicking four corners by hand was slow and slightly off every time. We recalibrated six times in one afternoon.</td><td>Built an <b>auto-calibrate</b> key that projects numbered ArUco markers and finds them in the camera image.</td></tr>
+    <tr><td>Markers unreadable far away</td><td>The camera sits low, so far markers look squashed. Whole quadrants of the floor came back empty.</td><td>Retry with larger markers, then markers <b>pre-stretched to look square to the camera</b>.</td></tr>
+    <tr><td>Calibrating on old frames</td><td>The phone feed runs ~2 s behind, so the software was reading the previous pattern.</td><td>Wait until the camera actually shows the new grid before reading it.</td></tr>
+    <tr><td>Rings still slightly off</td><td>Ankles are above the floor and the lens bends the image.</td><td><b>Teach placement:</b> a friend stands still, we click where the ring should be at 5 to 9 spots, and the software corrects the whole floor.</td></tr>
+  </table>
+  <div class="grid3" style="margin-top:10pt">
+    <figure><img src="img/grid_A.jpg" style="height:1.05in"><figcaption>Marker grid A: bottom half unreadable.</figcaption></figure>
+    <figure><img src="img/grid_D.jpg" style="height:1.05in"><figcaption>Grid D, pre-shaped markers: all four quadrants found.</figcaption></figure>
+    <figure><img src="img/verify_annotated.jpg" style="height:1.05in"><figcaption>Verification: projector footprint, tape and play area checked.</figcaption></figure>
+  </div>
+  <div class="foot"><span>Under the Same Sky</span><span>7 / 10</span></div>
+</section>
+
+<!-- 8 INSTALLATION -->
+<section class="page">
+  <div class="kicker">07 · The installation</div>
+  <h2>Building the space</h2>
+  <p class="lede">The final setup turns a corner of the Hatchery into a small gathering place: a taped floor, two easels with posters, a rope boundary, and a camera on a tripod.</p>
+  <div class="grid2" style="margin-bottom:12pt">
+    <figure><img src="img/install_wide.jpg" style="height:2.3in"><figcaption>The floor and posters from the entrance.</figcaption></figure>
+    <figure><img src="img/install_arch.jpg" style="height:2.3in"><figcaption>The sky on the floor, framed by the easels.</figcaption></figure>
+  </div>
+  <div class="grid2" style="grid-template-columns:1.3fr 1fr;align-items:start">
+    <div>
+      <figure><img src="img/install_tape.jpg" style="height:2.1in"><figcaption>Taping out the play area and roping off the space.</figcaption></figure>
+      <h3 style="margin-top:12pt">Setup in one list</h3>
+      <ul>
+        <li>Projector as an extended display, aimed down at the floor</li>
+        <li>Phone camera on a tripod, high enough to see feet across the whole area</li>
+        <li>Blue tape marks the floor; the software only reacts inside it</li>
+        <li>Dimmed lights, with brightness tuned live from the laptop</li>
+        <li>Fallback mode: fixed glowing spots if tracking ever fails during a demo</li>
+      </ul>
+    </div>
+    <figure><img src="img/camera_tripod.jpg" style="height:4.3in"><figcaption>Camera tripod looking down the floor during auto-calibration.</figcaption></figure>
+  </div>
+  <div class="foot"><span>Under the Same Sky</span><span>8 / 10</span></div>
+</section>
+
+<!-- 9 DIVISION OF WORK -->
+<section class="page">
+  <div class="kicker">08 · What was the division of work</div>
+  <h2>Who did what, and when</h2>
+  <p class="lede">Two people, one afternoon. Here is how the work split and how the day went.</p>
+  <div class="grid2" style="margin-bottom:16pt">
+    <div class="card">
+      <div class="tag">Vedarsh Mishra</div>
+      <h3>Software &amp; tracking</h3>
+      <ul>
+        <li>Pose tracking pipeline (camera, YOLO, tracker)</li>
+        <li>Rendering the sky, rings, threads and scenes</li>
+        <li>Calibration, auto-calibration and teach placement</li>
+        <li>Simulation and automated tests</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="tag">Uladzislau (Vlad) Hoila</div>
+      <h3>Concept, space &amp; testing</h3>
+      <ul>
+        <li>The guiding question and experience design</li>
+        <li>Posters and visual identity</li>
+        <li>Physical setup: projector, tape, easels, camera</li>
+        <li>Walking the floor to test and tune tracking</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Timeline of the build</h3>
+  <table>
+    <tr><th>Time</th><th>Milestone</th></tr>
+    <tr><td>Morning</td><td>Asked "when have you felt connected to something bigger than yourself?" and settled on the design principle.</td></tr>
+    <tr><td>11:12</td><td>Projector on the floor and the phone camera streaming it to the laptop over Wi-Fi.</td></tr>
+    <tr><td>11:39</td><td>First calibration screen: matching the camera to the taped square.</td></tr>
+    <tr><td>12:19</td><td>First night sky rendered by our code; first simulations of 0 to 4 people.</td></tr>
+    <tr><td>14:43</td><td>Moved to the larger taped floor. Recalibrated six times as the camera and projector moved.</td></tr>
+    <tr><td>15:02 – 15:30</td><td>First live trials with a person tracked. Rings landed beside feet; fixed circles so they look round on a skewed floor.</td></tr>
+    <tr><td>16:07 – 16:12</td><td>Posters and rope up; live tracking working in the finished space.</td></tr>
+    <tr><td>16:43 – 16:52</td><td>Auto-calibration failed twice (empty quadrants), then passed with pre-shaped markers.</td></tr>
+    <tr><td>17:21</td><td>Final calibration saved on the 3 m floor. Ready for the Hatchery.</td></tr>
+  </table>
+  <div class="foot"><span>Under the Same Sky</span><span>9 / 10</span></div>
+</section>
+
+<!-- 10 SPIRITUALITY + FUTURE -->
+<section class="page">
+  <div class="kicker">09 · Spirituality &amp; what's next</div>
+  <h2>How it helps people connect with something bigger</h2>
+  <div class="grid2" style="align-items:start;margin-bottom:12pt">
+    <div>
+      <p>The installation does not tell anyone what to believe or feel. It does three things that the moments in our question had in common:</p>
+      <ul>
+        <li><b>It slows people down.</b> Threads only appear when you pause, so the experience rewards stillness and attention.</li>
+        <li><b>It makes connection visible.</b> Strangers literally see a line of light between them, a picture of the idea that we are tied to one another.</li>
+        <li><b>It puts everyone under one sky.</b> No one is in front or behind. The meaning people find is their own, whether that is faith, wonder, or just a conversation with a stranger.</li>
+      </ul>
+    </div>
+    <div style="display:grid;gap:6pt">
+      <figure><img src="img/t1607_posters.jpg" style="height:1.3in"></figure>
+      <figure><img src="img/install_arch.jpg" style="height:1.3in"><figcaption>Testing in the finished space, and the floor under the Hatchery arch.</figcaption></figure>
+    </div>
+  </div>
+  <h3>Where we want to take it</h3>
+  <div class="grid3" style="margin-bottom:14pt">
+    <div class="card"><b style="color:#fff">Parks</b><p style="color:var(--muted);font-size:9pt">A portable projector and camera that anyone can set up on a path or plaza at night.</p></div>
+    <div class="card"><b style="color:#fff">Social gatherings</b><p style="color:var(--muted);font-size:9pt">Orientation weeks, retreats, community and faith events, where people arrive as strangers.</p></div>
+    <div class="card"><b style="color:#fff">Conversation prompts</b><p style="color:var(--muted);font-size:9pt">Questions that appear between connected people, so a thread of light becomes a real conversation.</p></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="tag">Images</div><p style="font-size:9pt;color:var(--muted)">Every photo here is real, from our build and test day: phone camera feeds, calibration frames, our laptop control window, and the installation. The sky renders on pages 4 and 6 are output from our own code.</p></div>
+    <div class="card"><div class="tag">Short video clip</div><p style="font-size:9pt;color:var(--muted)">A short clip of people walking the floor and forming threads accompanies this document.</p></div>
+  </div>
+  <div class="foot"><span>Under the Same Sky · Group 4</span><span>10 / 10</span></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under the Same Sky</title>
+<style>
+  :root {
+    --maroon: #8a100b; --maroon-soft: #f6e9e8; --gold: #b29d6c; --gold-soft: #f7f1e3;
+    --ink: #2b2220; --muted: #6e625e; --bg: #fdfbf7; --card: #ffffff; --line: #ece4d6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", Inter, Arial, sans-serif; font-size: 18px; line-height: 1.55; }
+  header.nav { position: sticky; top: 0; z-index: 5; background: rgba(253,251,247,.92); backdrop-filter: blur(6px);
+    border-bottom: 3px solid var(--maroon); }
+  header.nav .in { max-width: 1080px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  header.nav b { color: var(--maroon); font-family: Georgia, serif; font-size: 20px; margin-right: auto; }
+  header.nav a { color: var(--muted); text-decoration: none; font-size: 14px; }
+  header.nav a:hover { color: var(--maroon); }
+  section { max-width: 1080px; margin: 0 auto; padding: 56px 16px; border-bottom: 1px solid var(--line); }
+  .kicker { color: var(--gold); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; font-size: 13px; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; color: var(--maroon); margin: 6px 0 14px; line-height: 1.1; }
+  h1 { font-size: clamp(40px, 7vw, 72px); }
+  h2 { font-size: clamp(28px, 4vw, 40px); }
+  p { margin: 0 0 12px; }
+  .say { background: var(--gold-soft); border-left: 5px solid var(--gold); border-radius: 10px; padding: 14px 18px; margin: 18px 0;
+    font-size: 19px; }
+  .say::before { content: "SAY · " attr(data-t); display: block; font-size: 12px; font-weight: 700; letter-spacing: .15em; color: var(--maroon); margin-bottom: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  img { width: 100%; display: block; border-radius: 12px; box-shadow: 0 4px 18px rgba(80,40,20,.12); object-fit: cover; }
+  figure { margin: 0; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card b { color: var(--maroon); }
+  .quote { font-family: Georgia, serif; font-style: italic; font-size: clamp(24px, 3.4vw, 34px); color: var(--maroon);
+    border-left: 5px solid var(--maroon); padding-left: 18px; margin: 20px 0; }
+  .pills span { display: inline-block; background: var(--maroon-soft); color: var(--maroon); border-radius: 99px; padding: 6px 14px; margin: 4px 6px 4px 0; font-size: 15px; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: center; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+  .time { float: right; background: var(--maroon); color: #fff; border-radius: 99px; padding: 3px 12px; font-size: 13px; font-weight: 600; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps li { counter-increment: s; padding: 10px 0 10px 52px; position: relative; border-bottom: 1px dashed var(--line); }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 8px; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--maroon); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  /* simulation */
+  .simwrap { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  canvas { width: 100%; height: auto; aspect-ratio: 16/9; display: block; border-radius: 10px; background: #0b1030; cursor: grab; touch-action: none; }
+  .ctrls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  button { font: inherit; font-size: 15px; border: 2px solid var(--maroon); background: #fff; color: var(--maroon); border-radius: 99px; padding: 6px 16px; cursor: pointer; }
+  button.on, button:hover { background: var(--maroon); color: #fff; }
+  #status { margin-left: auto; color: var(--muted); font-size: 15px; }
+  footer { text-align: center; padding: 30px 16px 50px; color: var(--muted); font-size: 14px; }
+  .sub { font-family: Georgia, serif; color: var(--maroon); font-size: 22px; margin: 28px 0 12px; }
+  .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .strip img { aspect-ratio: 4/3; }
+  figcaption.ok { color: #2e7d4f; font-weight: 600; }
+  .spirit { background: linear-gradient(180deg, var(--gold-soft), var(--bg)); border-radius: 0; max-width: none; }
+  .spirit > * { max-width: 1048px; margin-left: auto; margin-right: auto; }
+  .spirit > .time { float: none; display: table; margin-right: 0; }
+  .spirit-card .ic { font-size: 30px; }
+  .spirit-card p { margin: 6px 0 0; }
+  img { cursor: zoom-in; }
+  img.broken { min-height: 120px; background: #fbe9e7; outline: 2px dashed var(--maroon); }
+  #lb { position: fixed; inset: 0; background: rgba(30,20,15,.85); display: none; place-items: center; z-index: 50; cursor: zoom-out; padding: 16px; }
+  #lb.open { display: grid; }
+  #lb img { max-width: 100%; max-height: 92vh; width: auto; object-fit: contain; cursor: zoom-out; }
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="in">
+  <b>Under the Same Sky</b>
+  <a href="#start">Start</a><a href="#question">Question</a><a href="#demo">Demo</a><a href="#spirit">Spirituality</a><a href="#how">How</a><a href="#build">Build</a><a href="#close">Close</a>
+</div></header>
+
+<!-- 1. HOOK -->
+<section id="start">
+  <span class="time">~10 s</span>
+  <div class="hero">
+    <div>
+      <div class="kicker">Group 4 · Interactive installation</div>
+      <h1>Under the Same Sky</h1>
+      <p class="quote" style="margin-top:0">We are not meant to shine alone.</p>
+      <p>A night sky projected on the floor that draws threads of light between people who stop near each other.</p>
+      <p style="color:var(--muted)">Vedarsh Mishra · Uladzislau (Vlad) Hoila</p>
+    </div>
+    <figure><img src="img/install_wide.jpg" alt="The installation: a taped floor with the projected sky, framed by two poster easels"><figcaption>The finished installation in the Hatchery</figcaption></figure>
+  </div>
+</section>
+
+<!-- 2. QUESTION -->
+<section id="question">
+  <span class="time">~15 s</span>
+  <div class="kicker">01 · How we started</div>
+  <h2>We started with one question, not a projector</h2>
+  <p class="quote">"When have you felt connected to something bigger than yourself, without anyone telling you what it meant?"</p>
+  <div class="pills"><span>Singing with family</span><span>Looking up at the night sky</span><span>Sitting in a temple</span><span>Making something by hand</span></div>
+  <div class="card" style="margin-top:18px"><b>Our design principle:</b> give people something meaningful to do <i>together</i>, and leave room for them to interpret it themselves.</div>
+</section>
+
+<!-- 3. DEMO -->
+<section id="demo">
+  <span class="time">~30 s</span>
+  <div class="kicker">02 · What it does · live simulation</div>
+  <h2>Drag the people together and wait a second</h2>
+  <div class="simwrap">
+    <canvas id="sky" width="1280" height="720"></canvas>
+    <div class="ctrls">
+      <button id="auto" class="on">Auto play</button>
+      <button id="add">+ Person</button>
+      <button id="rem">− Person</button>
+      <button id="reset">Reset</button>
+      <span id="status">Empty sky</span>
+    </div>
+  </div>
+  <ol class="steps" style="margin-top:20px">
+    <li><b>Step on:</b> a ring of light opens at your feet in your own colour.</li>
+    <li><b>Arrive:</b> one soft wave goes out. When it reaches someone, their orbit glows: the room notices you.</li>
+    <li><b>Pause within ~1.6 m for a second:</b> a thread of light grows between you, with a pulse each way.</li>
+    <li><b>More people:</b> it becomes a constellation. Walk apart and the thread dissolves back into stars.</li>
+  </ol>
+  <h3 class="sub">The real output, frame by frame</h3>
+  <div class="strip">
+    <figure><img src="img/prog_0_empty_cosmos.jpg" alt=""><figcaption>Empty sky</figcaption></figure>
+    <figure><img src="img/prog_1_alone.jpg" alt=""><figcaption>One person</figcaption></figure>
+    <figure><img src="img/prog_2_ripple.jpg" alt=""><figcaption>Arrival wave</figcaption></figure>
+    <figure><img src="img/prog_3_thread.jpg" alt=""><figcaption>A thread</figcaption></figure>
+    <figure><img src="img/prog_4_constellation.jpg" alt=""><figcaption>Constellation</figcaption></figure>
+    <figure><img src="img/prog_4b_seven.jpg" alt=""><figcaption>Seven people</figcaption></figure>
+    <figure><img src="img/prog_5_calm_again.jpg" alt=""><figcaption>Calm again</figcaption></figure>
+  </div>
+  <h3 class="sub">Three scenes to switch between</h3>
+  <div class="grid3">
+    <figure><img src="img/01_two_rings.jpg" alt=""><figcaption>Under the Sky</figcaption></figure>
+    <figure><img src="img/04_water.jpg" alt=""><figcaption>Still Water</figcaption></figure>
+    <figure><img src="img/05_temple.jpg" alt=""><figcaption>Temple Light</figcaption></figure>
+  </div>
+</section>
+
+<!-- 4. SPIRITUALITY -->
+<section id="spirit" class="spirit">
+  <span class="time">~25 s</span>
+  <div class="kicker">03 · How it connects to spirituality</div>
+  <h2>Connecting to something bigger than yourself</h2>
+  <p>The installation doesn't tell anyone what to believe. It recreates the three things every answer to our question had in common.</p>
+  <div class="grid3">
+    <div class="card spirit-card"><div class="ic">🕯️</div><b>Stillness</b><p>Threads only appear when you <i>pause</i>. Like prayer or meditation, it rewards slowing down and paying attention.</p></div>
+    <div class="card spirit-card"><div class="ic">✨</div><b>Connection made visible</b><p>Strangers literally see a line of light between them: a picture of the idea that we are tied to one another.</p></div>
+    <div class="card spirit-card"><div class="ic">🌌</div><b>One shared sky</b><p>Every culture has looked up at the same stars. No one is in front or behind, and no tradition owns it.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:20px">
+    <figure><img src="img/sim_3_triangle.jpg" alt=""><figcaption>A quiet prompt appears between connected people, turning a thread of light into a real conversation.</figcaption></figure>
+    <div>
+      <div class="card"><b>Open meaning, on purpose.</b> For one person it's faith, for another it's wonder, for another it's just talking to a stranger. Like singing with family or sitting in a temple, the meaning comes from being there <i>together</i>.</div>
+      <figure style="margin-top:16px"><img src="img/install_arch.jpg" alt=""><figcaption>The floor under the Hatchery arch: a small gathering place</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 5. HOW -->
+<section id="how">
+  <span class="time">~15 s</span>
+  <div class="kicker">04 · How it works</div>
+  <h2>Camera → AI finds your feet → light on the floor</h2>
+  <div class="grid3">
+    <div class="card"><b>Camera</b><br>A phone on a tripod streams the floor to the laptop.</div>
+    <div class="card"><b>YOLO pose AI</b><br>Finds each person's ankles and keeps their colour as they move.</div>
+    <div class="card"><b>Calibration + Python</b><br>Maps camera pixels to real metres and draws the sky live, every frame.</div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <figure><img src="img/control_live.jpg" alt=""><figcaption>Laptop control window: camera feed, tracked feet (green) and the live sky</figcaption></figure>
+    <figure><img src="img/control_live2.jpg" alt=""><figcaption>Tracking a person walking across the floor</figcaption></figure>
+  </div>
+</section>
+
+<!-- 6. BUILD / STRUGGLE -->
+<section id="build">
+  <span class="time">~15 s</span>
+  <div class="kicker">05 · How we built it · what was hard</div>
+  <h2>One build day, from first light to a working floor</h2>
+  <div class="strip">
+    <figure><img src="img/t1112_first_projection.jpg" alt=""><figcaption>11:12 · First projection</figcaption></figure>
+    <figure><img src="img/droidcam.jpg" alt=""><figcaption>Phone camera feed</figcaption></figure>
+    <figure><img src="img/t1139_first_calibration.jpg" alt=""><figcaption>11:39 · First calibration</figcaption></figure>
+    <figure><img src="img/t1219_first_sky.jpg" alt=""><figcaption>12:19 · First sky</figcaption></figure>
+    <figure><img src="img/floor_v1.jpg" alt=""><figcaption>First floor test</figcaption></figure>
+    <figure><img src="img/manual_cal.jpg" alt=""><figcaption>Manual calibration</figcaption></figure>
+  </div>
+  <h3 class="sub">The hardest part: making the ring land under your feet</h3>
+  <div class="strip">
+    <figure><img src="img/ring_off1.jpg" alt=""><figcaption>Ring off · 1</figcaption></figure>
+    <figure><img src="img/ring_off2.jpg" alt=""><figcaption>Ring off · 2</figcaption></figure>
+    <figure><img src="img/ring_off3.jpg" alt=""><figcaption>Ring off · 3</figcaption></figure>
+    <figure><img src="img/ring_off4.jpg" alt=""><figcaption>Ring off · 4</figcaption></figure>
+    <figure><img src="img/ring_on.jpg" alt=""><figcaption class="ok">Fixed: ring under the feet</figcaption></figure>
+  </div>
+  <p style="margin-top:16px">We recalibrated six times by hand, then built <b>auto-calibration</b> (projected markers the camera reads) and <b>teach placement</b> (click where the ring should be, and it corrects the whole floor).</p>
+  <div class="grid3">
+    <figure><img src="img/grid_A.jpg" alt=""><figcaption>Marker grid A: far half unreadable</figcaption></figure>
+    <figure><img src="img/grid_D.jpg" alt=""><figcaption>Grid D, pre-shaped markers: all found</figcaption></figure>
+    <figure><img src="img/verify_annotated.jpg" alt=""><figcaption>Auto-check: every target lands</figcaption></figure>
+  </div>
+  <h3 class="sub">Testing it live, then building the space</h3>
+  <div class="strip">
+    <figure><img src="img/t1502_trial.jpg" alt=""><figcaption>15:02 · Trial</figcaption></figure>
+    <figure><img src="img/t1502b_trial.jpg" alt=""><figcaption>15:02 · Trial</figcaption></figure>
+    <figure><img src="img/t1503_trial.jpg" alt=""><figcaption>15:03 · Trial</figcaption></figure>
+    <figure><img src="img/t1517_trial.jpg" alt=""><figcaption>15:17 · Trial</figcaption></figure>
+    <figure><img src="img/t1530_two.jpg" alt=""><figcaption>15:30 · Two people</figcaption></figure>
+    <figure><img src="img/t1607_posters.jpg" alt=""><figcaption>16:07 · Posters up</figcaption></figure>
+    <figure><img src="img/t1609_live.jpg" alt=""><figcaption>16:09 · Live</figcaption></figure>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <figure><img src="img/install_tape.jpg" alt=""><figcaption>Taping and roping off the play area</figcaption></figure>
+    <figure><img src="img/camera_tripod.jpg" alt="" style="max-height:420px;object-fit:contain;background:#f1ece2"><figcaption>Camera on a tripod looking down the floor</figcaption></figure>
+  </div>
+</section>
+
+<!-- 7. CLOSE -->
+<section id="close">
+  <span class="time">~10 s</span>
+  <div class="kicker">06 · Where it goes next</div>
+  <h2>It only works when you're with someone</h2>
+  <div class="grid3">
+    <div class="card"><b>Parks.</b> A portable projector and camera for a path or plaza at night.</div>
+    <div class="card"><b>Gatherings.</b> Orientation, retreats, community and faith events where people arrive as strangers.</div>
+    <div class="card"><b>Conversations.</b> Prompts between connected people, so a thread becomes a real talk.</div>
+  </div>
+  <p class="quote">We are not meant to shine alone.</p>
+</section>
+
+<footer>Under the Same Sky · Group 4 · Boston College · Click any photo to enlarge</footer>
+
+<div id="lb" onclick="this.classList.remove('open')"><img alt=""></div>
+
+<script>
+(() => {
+  const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, PX_PER_M = 260, LINK = 1.6 * PX_PER_M, BREAK = 2.1 * PX_PER_M;
+  const COLORS = ['#7fd3ff', '#b79bff', '#ffc46b', '#7ff0c0', '#ff9ec0'];
+  const stars = Array.from({length: 220}, () => ({x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.6+.3, v: Math.random()*.15+.03, t: Math.random()*6}));
+  let people = [], links = new Map(), waves = [], auto = true, t0 = performance.now(), drag = null, nextColor = 0;
+  const statusEl = document.getElementById('status');
+
+  function addPerson(x, y) {
+    if (people.length >= 5) return;
+    const p = {x: x ?? 150 + Math.random()*(W-300), y: y ?? 120 + Math.random()*(H-240), c: COLORS[nextColor++ % 5], born: performance.now(), glow: 0, tx: null, ty: null};
+    people.push(p);
+    waves.push({x: p.x, y: p.y, r: 0, c: p.c, from: p});
+  }
+  function key(a, b) { return people.indexOf(a) < people.indexOf(b) ? [a, b] : [b, a]; }
+
+  // Scripted auto-play: targets per stage
+  const script = [
+    {n: 0, d: 2000},
+    {n: 1, d: 3500, pos: [[.3,.5]]},
+    {n: 2, d: 2500, pos: [[.3,.5],[.8,.4]]},
+    {n: 2, d: 4500, pos: [[.4,.5],[.6,.5]]},
+    {n: 3, d: 4500, pos: [[.4,.55],[.6,.55],[.5,.3]]},
+    {n: 4, d: 5000, pos: [[.38,.6],[.62,.6],[.5,.3],[.72,.3]]},
+    {n: 4, d: 4000, pos: [[.12,.8],[.88,.8],[.5,.2],[.9,.2]]},
+    {n: 1, d: 3000, pos: [[.5,.5]]},
+  ];
+  let stage = -1, stageStart = 0;
+  function runScript(now) {
+    if (stage < 0 || now - stageStart > script[stage].d) {
+      stage = (stage + 1) % script.length; stageStart = now;
+      const s = script[stage];
+      if (s.n === 0) { people = []; links.clear(); waves = []; nextColor = 0; }
+      while (people.length < s.n) { const pp = s.pos[people.length]; addPerson(pp[0]*W + (Math.random()-.5)*400, pp[1]*H); }
+      while (people.length > s.n) people.pop();
+      (s.pos || []).forEach((pp, i) => { if (people[i]) { people[i].tx = pp[0]*W; people[i].ty = pp[1]*H; } });
+    }
+  }
+
+  function update(now, dt) {
+    if (auto) runScript(now);
+    for (const p of people) {
+      if (p.tx != null && p !== drag) { p.x += (p.tx - p.x) * Math.min(1, dt*1.6); p.y += (p.ty - p.y) * Math.min(1, dt*1.6); }
+      p.glow = Math.max(0, p.glow - dt*1.2);
+    }
+    for (const w of waves) {
+      w.r += dt * 420;
+      for (const p of people) if (p !== w.from && !w.hit?.has(p) && Math.hypot(p.x-w.x, p.y-w.y) < w.r) { (w.hit ??= new Set()).add(p); p.glow = 1; }
+    }
+    waves = waves.filter(w => w.r < 1400);
+    // links
+    const alive = new Set();
+    for (let i = 0; i < people.length; i++) for (let j = i+1; j < people.length; j++) {
+      const a = people[i], b = people[j], d = Math.hypot(a.x-b.x, a.y-b.y), k = a.c + b.c;
+      let L = links.get(k);
+      if (!L && d < LINK) { L = {a, b, hold: 0, grow: 0, fade: 1, pulse: 0}; links.set(k, L); }
+      if (!L) continue;
+      L.a = a; L.b = b;
+      if (d < LINK) L.hold += dt; else if (L.grow === 0) L.hold = 0;
+      if (L.hold > 1) L.grow = Math.min(1, L.grow + dt*1.4);
+      if (L.grow > 0 && d > BREAK) L.fade -= dt*1.5;
+      if (L.grow >= 1) L.pulse += dt*.6;
+      if (L.fade > 0 && (L.grow > 0 || d < LINK)) alive.add(k);
+    }
+    for (const k of [...links.keys()]) if (!alive.has(k)) links.delete(k);
+    const threads = [...links.values()].filter(l => l.grow > .5).length;
+    statusEl.textContent = people.length === 0 ? 'Empty sky' :
+      `${people.length} ${people.length === 1 ? 'person' : 'people'} · ${threads} thread${threads === 1 ? '' : 's'}`;
+  }
+
+  function draw(now) {
+    const t = now / 1000;
+    const g = ctx.createRadialGradient(W*.3, H*.3, 50, W*.5, H*.5, W*.8);
+    g.addColorStop(0, '#24205a'); g.addColorStop(.5, '#121640'); g.addColorStop(1, '#070a20');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      s.x -= s.v; if (s.x < 0) s.x += W;
+      ctx.globalAlpha = .45 + .4*Math.sin(t*1.3 + s.t);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    for (const w of waves) {
+      ctx.strokeStyle = w.c; ctx.globalAlpha = Math.max(0, .55 - w.r/1400*.55); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (const L of links.values()) {
+      if (L.grow <= 0) continue;
+      const {a, b} = L, ex = a.x + (b.x-a.x)*L.grow, ey = a.y + (b.y-a.y)*L.grow;
+      const lg = ctx.createLinearGradient(a.x, a.y, b.x, b.y); lg.addColorStop(0, a.c); lg.addColorStop(1, b.c);
+      ctx.globalAlpha = Math.max(0, L.fade); ctx.strokeStyle = lg; ctx.shadowColor = '#fff'; ctx.shadowBlur = 14; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(ex, ey); ctx.stroke();
+      if (L.pulse > 0 && L.pulse < 1) for (const f of [L.pulse, 1-L.pulse]) {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(a.x+(b.x-a.x)*f, a.y+(b.y-a.y)*f, 6, 0, 7); ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+    for (const p of people) {
+      const age = Math.max(.02, Math.min(1, (now - p.born)/700)), R = 0.24*PX_PER_M*age, lit = .75 + p.glow*.25;
+      const hg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R*2.4);
+      hg.addColorStop(0, p.c + '55'); hg.addColorStop(1, p.c + '00');
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(p.x, p.y, R*2.4, 0, 7); ctx.fill();
+      ctx.shadowColor = p.c; ctx.shadowBlur = 20 + p.glow*30;
+      ctx.strokeStyle = p.c; ctx.globalAlpha = lit; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 7); ctx.stroke();
+      ctx.lineWidth = 2; ctx.globalAlpha = lit*.7;
+      for (const [rr, sp, off] of [[1.5, 1/17, 0], [1.9, -1/20, 2]]) {
+        const s = t*sp*Math.PI*2 + off;
+        ctx.beginPath(); ctx.arc(p.x, p.y, R*rr, s, s + 2.1); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x + Math.cos(s+2.1)*R*rr, p.y + Math.sin(s+2.1)*R*rr, 3, 0, 7); ctx.fill();
+      }
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 7); ctx.fill();
+    }
+    if (!people.length) {
+      ctx.fillStyle = '#ffffff99'; ctx.font = '28px Georgia'; ctx.textAlign = 'center';
+      ctx.fillText(auto ? 'A quiet sky… waiting for people' : 'Click “+ Person” to step onto the floor', W/2, H/2);
+    }
+  }
+
+  let last = performance.now();
+  function loop(now) { const dt = Math.max(0, Math.min(.2, (now - last)/1000)); last = now; update(now, dt); draw(now); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+
+  // interaction
+  function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+  function setAuto(v) { auto = v; document.getElementById('auto').classList.toggle('on', v); if (!v) people.forEach(p => p.tx = null); else stage = -1; }
+  cv.addEventListener('pointerdown', e => {
+    const [x, y] = pos(e); let best = null, bd = 90;
+    for (const p of people) { const d = Math.hypot(p.x-x, p.y-y); if (d < bd) { bd = d; best = p; } }
+    if (best) { setAuto(false); drag = best; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; }
+  });
+  cv.addEventListener('pointermove', e => { if (drag) { [drag.x, drag.y] = pos(e); } });
+  cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; });
+  document.getElementById('auto').onclick = () => setAuto(!auto);
+  document.getElementById('add').onclick = () => { setAuto(false); addPerson(); };
+  document.getElementById('rem').onclick = () => { setAuto(false); people.pop(); };
+  window.__sim = { get people() { return people; }, get links() { return links; }, step: (now, dt) => update(now, dt) };
+  document.getElementById('reset').onclick = () => { setAuto(false); people = []; links.clear(); waves = []; nextColor = 0; addPerson(W*.25, H*.5); addPerson(W*.75, H*.5); };
+})();
+</script>
+<script>
+document.querySelectorAll('section img').forEach(im => {
+  im.addEventListener('error', () => { im.classList.add('broken'); im.alt = 'Missing: ' + im.getAttribute('src'); });
+  im.addEventListener('click', () => { const lb = document.getElementById('lb'); lb.querySelector('img').src = im.src; lb.classList.add('open'); });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('lb').classList.remove('open'); });
+</script>
+</body>
+</html>
