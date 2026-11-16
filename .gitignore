@@ -1,0 +1,19 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+.claude/
+
+# model weights (downloaded automatically by ultralytics)
+*.pt
+
+# venue-specific state (recreated with U / G / Y and the tuning keys)
+calibration*.json
+teach*.json
+tuning.json
+calib_frames/
+*.log
+
+# working folders (curated copies live in docs/)
+shots/
+judges_doc/
