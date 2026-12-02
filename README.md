@@ -23,10 +23,7 @@ telling you what it meant?"*
 
 ## Team
 
-| | Role | |
-|---|---|---|
-| **Vedarsh Mishra** ([@pathseekingscholar](https://github.com/pathseekingscholar)) | Software & tracking | Pose tracking pipeline, rendering the sky, calibration and auto-calibration, teach placement, simulation and tests |
-| **Uladzislau (Vlad) Hoila** ([@Pafos1k](https://github.com/Pafos1k)) | Concept, space & testing | The guiding question and experience design, posters and visual identity, physical setup (projector, tape, easels, camera), walking the floor to test and tune tracking |
+[Vedarsh Mishra](https://github.com/pathseekingscholar) and [Uladzislau (Vlad) Hoila](https://github.com/Pafos1k) worked together on every part of Under the Same Sky, from the initial concept and software to setting up and testing the installation.
 
 ## How it works
 
